@@ -18,6 +18,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN
 from .coordinator import MitsubishiDataUpdateCoordinator
 from .entity import MitsubishiEntity
+from .faults import FAULT_CODES, FAULT_OPTIONS, fault_state
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -131,6 +132,7 @@ async def async_setup_entry(
     )
 
     sensors.append(MitsubishiErrorSensor(coordinator, config_entry))
+    sensors.append(MitsubishiFaultCodeSensor(coordinator, config_entry))
 
     async_add_entities(sensors)
 
@@ -191,5 +193,44 @@ class MitsubishiErrorSensor(MitsubishiEntity, SensorEntity):
         """Return entity specific state attributes."""
         try:
             return {"abnormal_state": self.coordinator.data.errors.is_abnormal_state}
+        except (TypeError, KeyError, AttributeError):
+            return None
+
+
+class MitsubishiFaultCodeSensor(MitsubishiEntity, SensorEntity):
+    """Two-character fault code (E6, P8, U4, ...) as a translated enum sensor."""
+
+    _attr_translation_key = "fault_code"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = FAULT_OPTIONS
+    _attr_icon = "mdi:alert-circle-outline"
+
+    def __init__(
+        self,
+        coordinator: MitsubishiDataUpdateCoordinator,
+        config_entry: ConfigEntry,
+    ) -> None:
+        """Initialize the fault code sensor."""
+        super().__init__(coordinator, config_entry, "fault_code")
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the fault state: "ok", a lower-case fault code, or "unknown"."""
+        try:
+            return fault_state(self.coordinator.data.errors)
+        except (TypeError, KeyError, AttributeError):
+            return None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the raw codes and an English description of the fault."""
+        try:
+            errors = self.coordinator.data.errors
+            short_code = getattr(errors, "short_code", None)
+            return {
+                "short_code": short_code,
+                "error_code": f"{errors.error_code:04X}",
+                "description": FAULT_CODES.get(short_code.upper()) if short_code else None,
+            }
         except (TypeError, KeyError, AttributeError):
             return None

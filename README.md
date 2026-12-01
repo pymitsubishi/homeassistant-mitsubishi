@@ -37,6 +37,7 @@ pytest tests --cov=custom_components/mitsubishi --cov-report=term-missing -v
 - **Easy Setup**: Configure through Home Assistant UI with automatic device discovery
 - **Climate Control**: Full climate entity support with temperature, mode, and fan control
 - **Sensors**: Temperature sensors for room and outdoor readings
+- **Fault code**: Two-character fault code (E6, P8, U4, ...) with a translated description
 - **Capability Detection**: Automatic detection of device capabilities using ProfileCode analysis
 - **Real-time Updates**: Efficient polling with 30-second update intervals
 

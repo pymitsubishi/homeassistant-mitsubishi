@@ -72,5 +72,66 @@
       "cannot_connect": "Failed to connect to the air conditioner. Please check the IP address, encryption key, and ensure the device is accessible on your network.",
       "unknown": "Unexpected error occurred. Please try again."
     }
+  },
+  "entity": {
+    "sensor": {
+      "fault_code": {
+        "name": "Fault code",
+        "state": {
+          "ok": "No fault",
+          "unknown": "Unknown fault",
+          "a2": "A2: Communication error",
+          "a3": "A3: Communication error",
+          "a6": "A6: Communication error",
+          "a7": "A7: Communication error (no acknowledgement)",
+          "a8": "A8: Communication error (no response)",
+          "e0": "E0: Remote controller communication error",
+          "e1": "E1: Remote controller communication error",
+          "e2": "E2: Remote controller communication error",
+          "e3": "E3: Remote controller communication error",
+          "e4": "E4: Remote controller communication error",
+          "e5": "E5: Remote controller communication error",
+          "e6": "E6: Indoor/outdoor unit communication error",
+          "e7": "E7: Indoor/outdoor unit communication error",
+          "e8": "E8: Indoor/outdoor unit communication error",
+          "e9": "E9: Indoor/outdoor unit communication error",
+          "ea": "EA: Indoor/outdoor unit communication error",
+          "eb": "EB: Indoor/outdoor unit communication error",
+          "ec": "EC: Start-up failure",
+          "ed": "ED: Circuit board communication error",
+          "ef": "EF: Communication error",
+          "f1": "F1: Reverse phase detected",
+          "f2": "F2: Phase L3 open",
+          "f3": "F3: Low pressure switch (63L) open",
+          "f4": "F4: Thermal protector (49C) open",
+          "f5": "F5: High pressure switch (63H) open",
+          "f6": "F6: Second high pressure switch (63H2) open",
+          "f7": "F7: Outdoor unit control board fault",
+          "f8": "F8: Outdoor unit control board fault",
+          "f9": "F9: Low and high pressure switches (63L, 63H) open",
+          "fa": "FA: CM connector open",
+          "p1": "P1: Indoor intake air thermistor (TH1) fault",
+          "p2": "P2: Indoor pipe thermistor (TH2) fault",
+          "p4": "P4: Drain sensor fault",
+          "p5": "P5: Drain pump / condensate fault",
+          "p6": "P6: Freeze or overheat protection",
+          "p8": "P8: Pipe temperature fault (insufficient cooling/heating)",
+          "p9": "P9: Indoor two-phase pipe thermistor (TH5) fault",
+          "u1": "U1: High pressure protection",
+          "u2": "U2: Discharge temperature fault (low refrigerant or TH4)",
+          "u3": "U3: Outdoor discharge thermistor (TH4) open or shorted",
+          "u4": "U4: Outdoor thermistor open or shorted",
+          "u5": "U5: Inverter heatsink overheat",
+          "u6": "U6: Compressor overcurrent",
+          "u7": "U7: Low discharge superheat",
+          "u8": "U8: Outdoor fan motor fault",
+          "u9": "U9: Supply voltage abnormal",
+          "uf": "UF: Compressor overcurrent (compressor locked)",
+          "uh": "UH: Outdoor current sensor fault",
+          "ul": "UL: Low pressure (63L) protection",
+          "up": "UP: Compressor overcurrent"
+        }
+      }
+    }
   }
 }
