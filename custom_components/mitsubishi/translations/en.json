@@ -3,19 +3,27 @@
     "step": {
       "user": {
         "title": "Mitsubishi Air Conditioner",
-        "description": "Configure your Mitsubishi MAC-577IF-2E air conditioner. The encryption key defaults to 'unregistered' which works for most devices. Only change this if your device uses a custom key.",
+        "description": "Enter the IP address of the Wi-Fi adapter of your Mitsubishi Electric unit. The advanced settings can usually stay at their defaults.",
         "data": {
-          "host": "IP Address",
-          "encryption_key": "Encryption Key (default: unregistered)",
-          "admin_username": "Admin Username (default: admin)",
-          "admin_password": "Admin Password (default: me1debug@0567)",
-          "scan_interval": "Update Interval (seconds, 10-300)",
-          "optimistic_updates": "Optimistic updates",
-          "experimental_features": "Enable experimental features"
+          "host": "IP Address"
         },
-        "data_description": {
-          "optimistic_updates": "Show a requested change in the UI immediately and hold it until the device confirms it, instead of waiting for the next refresh. The device is eventually consistent, so while enabled the UI may briefly show a value the device has not yet reported.",
-          "experimental_features": "Enable experimental features like remote temperature sensor support. These features may change or be removed in future versions."
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "description": "The defaults work for most adapters. Only change them if your adapter uses a custom encryption key or admin password.",
+            "data": {
+              "encryption_key": "Encryption Key (default: unregistered)",
+              "admin_username": "Admin Username (default: admin)",
+              "admin_password": "Admin Password (default: me1debug@0567)",
+              "scan_interval": "Update Interval (seconds, 10-300)",
+              "optimistic_updates": "Optimistic updates",
+              "experimental_features": "Enable experimental features"
+            },
+            "data_description": {
+              "optimistic_updates": "Show a requested change in the UI immediately and hold it until the device confirms it, instead of waiting for the next refresh. The device is eventually consistent, so while enabled the UI may briefly show a value the device has not yet reported.",
+              "experimental_features": "Enable experimental features like remote temperature sensor support. These features may change or be removed in future versions."
+            }
+          }
         }
       },
       "experimental": {
@@ -44,17 +52,25 @@
         "description": "Update the configuration settings for your Mitsubishi AC. Changes will be applied after validation and the integration will be reloaded.",
         "data": {
           "host": "IP Address",
-          "encryption_key": "Encryption Key (default: unregistered)",
-          "admin_username": "Admin Username (default: admin)",
-          "admin_password": "Admin Password (default: me1debug@0567)",
-          "scan_interval": "Update Interval (seconds, 10-300)",
-          "enable_capability_detection": "Enable capability detection",
-          "optimistic_updates": "Optimistic updates",
-          "experimental_features": "Enable experimental features"
+          "enable_capability_detection": "Enable capability detection"
         },
-        "data_description": {
-          "optimistic_updates": "Show a requested change in the UI immediately and hold it until the device confirms it, instead of waiting for the next refresh. The device is eventually consistent, so while enabled the UI may briefly show a value the device has not yet reported.",
-          "experimental_features": "Enable experimental features like remote temperature sensor support. These features may change or be removed in future versions."
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "description": "The defaults work for most adapters. Only change them if your adapter uses a custom encryption key or admin password.",
+            "data": {
+              "encryption_key": "Encryption Key (default: unregistered)",
+              "admin_username": "Admin Username (default: admin)",
+              "admin_password": "Admin Password (default: me1debug@0567)",
+              "scan_interval": "Update Interval (seconds, 10-300)",
+              "optimistic_updates": "Optimistic updates",
+              "experimental_features": "Enable experimental features"
+            },
+            "data_description": {
+              "optimistic_updates": "Show a requested change in the UI immediately and hold it until the device confirms it, instead of waiting for the next refresh. The device is eventually consistent, so while enabled the UI may briefly show a value the device has not yet reported.",
+              "experimental_features": "Enable experimental features like remote temperature sensor support. These features may change or be removed in future versions."
+            }
+          }
         }
       },
       "experimental": {
