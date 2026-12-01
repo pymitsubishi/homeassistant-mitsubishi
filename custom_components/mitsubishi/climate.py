@@ -30,6 +30,7 @@ from pymitsubishi import (
 
 from .const import DOMAIN
 from .coordinator import MitsubishiDataUpdateCoordinator
+from .ecodan import is_ecodan
 from .entity import _NO_OPTIMISTIC, MitsubishiEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -95,6 +96,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up Mitsubishi climate platform."""
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    if is_ecodan(coordinator):
+        # Heat pumps have no air-conditioner climate entity; see ecodan.py.
+        return
     async_add_entities([MitsubishiClimate(coordinator, config_entry)])
 
 

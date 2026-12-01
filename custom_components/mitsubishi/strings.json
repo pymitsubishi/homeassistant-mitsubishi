@@ -72,5 +72,175 @@
       "cannot_connect": "Failed to connect to the air conditioner. Please check the IP address, encryption key, and ensure the device is accessible on your network.",
       "unknown": "Unexpected error occurred. Please try again."
     }
+  },
+  "entity": {
+    "sensor": {
+      "flow_temperature": {
+        "name": "Flow temperature"
+      },
+      "return_temperature": {
+        "name": "Return temperature"
+      },
+      "flow_return_difference": {
+        "name": "Flow/return difference"
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "zone1_room_temperature": {
+        "name": "Zone 1 room temperature"
+      },
+      "zone2_room_temperature": {
+        "name": "Zone 2 room temperature"
+      },
+      "hot_water_temperature": {
+        "name": "Hot water temperature"
+      },
+      "mixing_tank_temperature": {
+        "name": "Mixing tank temperature"
+      },
+      "refrigerant_temperature": {
+        "name": "Refrigerant temperature"
+      },
+      "condensing_temperature": {
+        "name": "Condensing temperature"
+      },
+      "operation_mode": {
+        "name": "Operating mode",
+        "state": {
+          "off": "Off",
+          "hot_water": "Hot water",
+          "heating": "Heating",
+          "cooling": "Cooling",
+          "frost_protect": "Frost protection",
+          "legionella": "Legionella prevention",
+          "heating_eco": "Heating (eco)"
+        }
+      },
+      "compressor_frequency": {
+        "name": "Compressor frequency"
+      },
+      "flow_rate": {
+        "name": "Flow rate"
+      },
+      "input_power": {
+        "name": "Input power"
+      },
+      "output_power": {
+        "name": "Output power"
+      },
+      "consumed_energy_heating": {
+        "name": "Consumed energy heating"
+      },
+      "consumed_energy_hot_water": {
+        "name": "Consumed energy hot water"
+      },
+      "consumed_energy_cooling": {
+        "name": "Consumed energy cooling"
+      },
+      "delivered_energy_heating": {
+        "name": "Delivered energy heating"
+      },
+      "delivered_energy_hot_water": {
+        "name": "Delivered energy hot water"
+      },
+      "delivered_energy_cooling": {
+        "name": "Delivered energy cooling"
+      },
+      "cop_heating": {
+        "name": "COP heating today"
+      },
+      "cop_hot_water": {
+        "name": "COP hot water today"
+      },
+      "zone1_demand": {
+        "name": "Zone 1 demand"
+      },
+      "zone2_demand": {
+        "name": "Zone 2 demand"
+      },
+      "run_hours": {
+        "name": "Compressor run hours"
+      },
+      "controller_version": {
+        "name": "Controller version"
+      },
+      "controller_software": {
+        "name": "Controller software"
+      }
+    },
+    "binary_sensor": {
+      "compressor": {
+        "name": "Compressor"
+      },
+      "water_pump": {
+        "name": "Water pump"
+      },
+      "booster_heater": {
+        "name": "Booster heater"
+      },
+      "immersion_heater": {
+        "name": "Immersion heater"
+      },
+      "hot_water_active": {
+        "name": "Hot water production"
+      },
+      "defrost": {
+        "name": "Defrost"
+      },
+      "holiday_mode": {
+        "name": "Holiday mode"
+      },
+      "hot_water_prohibited": {
+        "name": "Hot water prohibited"
+      }
+    },
+    "number": {
+      "zone1_flow_setpoint": {
+        "name": "Zone 1 flow setpoint"
+      },
+      "zone2_flow_setpoint": {
+        "name": "Zone 2 flow setpoint"
+      }
+    },
+    "select": {
+      "zone1_mode": {
+        "name": "Zone 1 control mode",
+        "state": {
+          "heat_target": "Heating: room temperature",
+          "heat_flow": "Heating: flow temperature",
+          "heat_compensation": "Heating: compensation curve",
+          "cool_target": "Cooling: room temperature",
+          "cool_flow": "Cooling: flow temperature",
+          "cool_compensation": "Cooling: compensation curve",
+          "dry_up": "Floor dry-up"
+        }
+      },
+      "zone2_mode": {
+        "name": "Zone 2 control mode",
+        "state": {
+          "heat_target": "Heating: room temperature",
+          "heat_flow": "Heating: flow temperature",
+          "heat_compensation": "Heating: compensation curve",
+          "cool_target": "Cooling: room temperature",
+          "cool_flow": "Cooling: flow temperature",
+          "cool_compensation": "Cooling: compensation curve",
+          "dry_up": "Floor dry-up"
+        }
+      }
+    },
+    "switch": {
+      "system_power": {
+        "name": "Heat pump"
+      },
+      "hot_water_boost": {
+        "name": "Hot water boost"
+      }
+    },
+    "water_heater": {
+      "hot_water": {
+        "name": "Hot water"
+      }
+    }
   }
 }

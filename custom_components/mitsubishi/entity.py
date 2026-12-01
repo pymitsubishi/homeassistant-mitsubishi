@@ -58,13 +58,16 @@ class MitsubishiEntity(CoordinatorEntity[MitsubishiDataUpdateCoordinator]):
             device_mac = config_entry.data["host"]
             device_serial = None
 
+        # Set device info. Air-to-water units (Ecodan) share this base class.
+        is_atw = getattr(coordinator.controller, "is_atw", False) is True
+        device_label = "Mitsubishi Ecodan" if is_atw else "Mitsubishi AC"
         # Set device info
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, device_mac)},
             manufacturer="Mitsubishi Electric",
-            name=f"Mitsubishi AC {device_mac[-8:]}"
+            name=f"{device_label} {device_mac[-8:]}"
             if device_mac
-            else f"Mitsubishi AC ({config_entry.data['host']})",
+            else f"{device_label} ({config_entry.data['host']})",
             hw_version=device_mac,
             serial_number=device_serial,
             configuration_url=f"http://{config_entry.data['host']}",

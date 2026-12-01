@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import MitsubishiDataUpdateCoordinator
+from .ecodan import ecodan_switches, is_ecodan
 from .entity import MitsubishiEntity
 
 
@@ -22,6 +23,15 @@ async def async_setup_entry(
 ) -> None:
     """Set up Mitsubishi switches."""
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    if is_ecodan(coordinator):
+        # The MELCloud connection is an adapter setting, so heat pumps keep it.
+        async_add_entities(
+            [
+                MitsubishiCloudConnectionSwitch(coordinator, config_entry),
+                *ecodan_switches(coordinator, config_entry),
+            ]
+        )
+        return
 
     async_add_entities([MitsubishiCloudConnectionSwitch(coordinator, config_entry)])
 

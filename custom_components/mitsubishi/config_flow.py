@@ -96,7 +96,7 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
         await hass.async_add_executor_job(api.close)
 
         return {
-            "title": f"Mitsubishi AC ({state.mac or data[CONF_HOST]})",
+            "title": f"{'Mitsubishi Ecodan' if controller.is_atw is True else 'Mitsubishi AC'} ({state.mac or data[CONF_HOST]})",
             "unique_id": state.mac or state.serial or data[CONF_HOST],
         }
 

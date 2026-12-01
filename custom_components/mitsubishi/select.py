@@ -19,6 +19,7 @@ from .const import (
     TEMP_SOURCE_REMOTE,
 )
 from .coordinator import MitsubishiDataUpdateCoordinator
+from .ecodan import ecodan_selects, is_ecodan
 from .entity import _NO_OPTIMISTIC, MitsubishiEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -31,6 +32,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up Mitsubishi select entities."""
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    if is_ecodan(coordinator):
+        async_add_entities(ecodan_selects(coordinator, config_entry))
+        return
 
     entities: list[SelectEntity] = [MitsubishiPowerSavingSelect(coordinator, config_entry)]
 
