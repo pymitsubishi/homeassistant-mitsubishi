@@ -138,7 +138,7 @@ After installation, please restart Home Assistant. To add Mitsubishi Air Conditi
 2. Copy the folder `custom_components/mitsubishi` from the extracted archive into the `custom_components` directory of your
    Home Assistant configuration, so that you end up with `/config/custom_components/mitsubishi/manifest.json`.
    Create the `custom_components` directory if it does not exist.
-3. Restart Home Assistant to recognize the newly added custom component.  
+3. Restart Home Assistant to recognize the newly added custom component.
   <a href="https://my.home-assistant.io/redirect/developer_call_service/?service=homeassistant%2Erestart" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/developer_call_service.svg" alt="Open your Home Assistant instance and show your service developer tools with a specific action selected." /></a>
 
 </details>
