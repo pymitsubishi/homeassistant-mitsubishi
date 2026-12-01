@@ -112,31 +112,32 @@ The values come from the unit itself, so they depend on how the unit measures th
 ### Install using HACS (recommended)
 If you do not have HACS installed yet visit https://hacs.xyz for installation instructions.
 
-To add the this repository to HACS in your Home Assistant instance, use this My button:
+To add this repository to HACS in your Home Assistant instance, use this My button:
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?repository=homeassistant-mitsubishi&owner=pymitsubishi&category=Integration)
 
 After installation, please restart Home Assistant. To add Mitsubishi Air Conditioner to your Home Assistant instance, use this My button:
 
-[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=homeassistant-mitsubishi)
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mitsubishi)
 
 <details>
 <summary><b> Manual configuration steps</b></summary>
 
 ### Semi-Manual Installation with HACS
 
-1. In Home Assistant go to HACS integrations section.
-2. Click on the 3 dots in the top right corner.
-3. Select "Custom repositories".
-4. Add the URL (https://github.com/pymitsubishi/homeassistant-mitsubishi) to the repository.
-5. Select the integration category.
-6. Click the "ADD" button.
-7. Now you are able to download the integration.
+1. In Home Assistant, open HACS.
+2. Click the three dots in the top right corner and select **Custom repositories**.
+3. Enter `https://github.com/pymitsubishi/homeassistant-mitsubishi` as the repository and select **Integration** as the type.
+4. Click **Add** and close the dialog.
+5. Search HACS for **Mitsubishi Air Conditioner**, open it and click **Download**.
+6. Restart Home Assistant.
 
 ### Manual Installation
 
-1. Download the [latest release of homeassistant-mitsubishi](https://github.com/pymitsubishi/homeassistant-mitsubishi/releases/latest) and extract its contents.
-2. Copy the `mitsubishi` folder into the `custom_components` directory located typically at `/config/custom_components/` in your Home Assistant directory.
+1. On the [latest release](https://github.com/pymitsubishi/homeassistant-mitsubishi/releases/latest), download **Source code (zip)** and extract it.
+2. Copy the folder `custom_components/mitsubishi` from the extracted archive into the `custom_components` directory of your
+   Home Assistant configuration, so that you end up with `/config/custom_components/mitsubishi/manifest.json`.
+   Create the `custom_components` directory if it does not exist.
 3. Restart Home Assistant to recognize the newly added custom component.  
   <a href="https://my.home-assistant.io/redirect/developer_call_service/?service=homeassistant%2Erestart" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/developer_call_service.svg" alt="Open your Home Assistant instance and show your service developer tools with a specific action selected." /></a>
 
