@@ -51,6 +51,14 @@ USER_INPUT = {
 }
 
 
+def form_input(data: dict) -> dict:
+    """Shape flat connection data the way the config/options form submits it."""
+    return {
+        CONF_HOST: data[CONF_HOST],
+        "advanced": {key: value for key, value in data.items() if key != CONF_HOST},
+    }
+
+
 def patch_controller(return_value=TEST_SYSTEM_DATA, side_effect=None):
     """Patch the Mitsubishi Controller fetch_status method."""
     return patch(

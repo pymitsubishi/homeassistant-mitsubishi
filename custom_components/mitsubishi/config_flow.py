@@ -9,7 +9,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import AbortFlow
+from homeassistant.data_entry_flow import AbortFlow, section
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import selector
 from pymitsubishi import MitsubishiAPI, MitsubishiController
@@ -57,19 +57,65 @@ def _get_experimental_schema(suggested_value: str | None = None) -> vol.Schema:
 
 _LOGGER = logging.getLogger(__name__)
 
-STEP_USER_DATA_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_HOST): str,
-        vol.Optional(CONF_ENCRYPTION_KEY, default=DEFAULT_ENCRYPTION_KEY): str,
-        vol.Optional(CONF_ADMIN_USERNAME, default=DEFAULT_ADMIN_USERNAME): str,
-        vol.Optional(CONF_ADMIN_PASSWORD, default=DEFAULT_ADMIN_PASSWORD): str,
-        vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): vol.All(
-            vol.Coerce(int), vol.Range(min=10, max=300)
-        ),
-        vol.Optional(CONF_OPTIMISTIC_UPDATES, default=DEFAULT_OPTIMISTIC_UPDATES): bool,
-        vol.Optional(CONF_EXPERIMENTAL_FEATURES, default=False): bool,
-    }
-)
+# Everything except the IP address lives in a collapsed "Advanced settings"
+# section: the defaults work for almost every adapter.
+CONF_ADVANCED = "advanced"
+
+
+def _connection_schema(
+    *,
+    host: str | None = None,
+    encryption_key: str = DEFAULT_ENCRYPTION_KEY,
+    admin_username: str = DEFAULT_ADMIN_USERNAME,
+    admin_password: str = DEFAULT_ADMIN_PASSWORD,
+    scan_interval: int = DEFAULT_SCAN_INTERVAL,
+    optimistic_updates: bool = DEFAULT_OPTIMISTIC_UPDATES,
+    experimental_features: bool = False,
+) -> vol.Schema:
+    """Schema for the connection form: IP address plus a collapsed advanced section."""
+    host_key = vol.Required(CONF_HOST) if host is None else vol.Required(CONF_HOST, default=host)
+    advanced = vol.Schema(
+        {
+            vol.Optional(CONF_ENCRYPTION_KEY, default=encryption_key): str,
+            vol.Optional(CONF_ADMIN_USERNAME, default=admin_username): str,
+            vol.Optional(CONF_ADMIN_PASSWORD, default=admin_password): str,
+            vol.Optional(CONF_SCAN_INTERVAL, default=scan_interval): vol.All(
+                vol.Coerce(int), vol.Range(min=10, max=300)
+            ),
+            vol.Optional(CONF_OPTIMISTIC_UPDATES, default=optimistic_updates): bool,
+            vol.Optional(CONF_EXPERIMENTAL_FEATURES, default=experimental_features): bool,
+        }
+    )
+    return vol.Schema(
+        {
+            host_key: str,
+            vol.Optional(CONF_ADVANCED, default={}): section(advanced, {"collapsed": True}),
+        }
+    )
+
+
+def _flatten(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Merge the advanced section into the top level, the shape stored in entry.data."""
+    data = dict(user_input)
+    data.update(data.pop(CONF_ADVANCED, None) or {})
+    return data
+
+
+def _form_defaults(data: dict[str, Any]) -> dict[str, Any]:
+    """Turn flat connection data back into _connection_schema keyword arguments."""
+    keys = (
+        CONF_HOST,
+        CONF_ENCRYPTION_KEY,
+        CONF_ADMIN_USERNAME,
+        CONF_ADMIN_PASSWORD,
+        CONF_SCAN_INTERVAL,
+        CONF_OPTIMISTIC_UPDATES,
+        CONF_EXPERIMENTAL_FEATURES,
+    )
+    return {key: data[key] for key in keys if key in data}
+
+
+STEP_USER_DATA_SCHEMA = _connection_schema()
 
 
 async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]:
@@ -131,9 +177,13 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle the initial step."""
         _LOGGER.debug("Config flow async_step_user called with input: %s", user_input)
         errors: dict[str, str] = {}
+        data_schema = STEP_USER_DATA_SCHEMA
 
         if user_input is not None:
             _LOGGER.debug("Processing user input for config flow")
+            user_input = _flatten(user_input)
+            # Show the entered values again if validation fails.
+            data_schema = _connection_schema(**_form_defaults(user_input))
             try:
                 # Extract experimental features flag
                 self._experimental_features = user_input.pop(CONF_EXPERIMENTAL_FEATURES, False)
@@ -173,9 +223,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             _LOGGER.debug("No user input provided, showing form")
 
         _LOGGER.debug("Showing config form with errors: %s", errors)
-        return self.async_show_form(
-            step_id="user", data_schema=STEP_USER_DATA_SCHEMA, errors=errors
-        )
+        return self.async_show_form(step_id="user", data_schema=data_schema, errors=errors)
 
     async def async_step_experimental(self, user_input: dict[str, Any] | None = None) -> Any:
         """Step 2: Configure experimental features (external temperature sensor)."""
@@ -226,6 +274,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
         if user_input is not None:
             _LOGGER.debug("Processing options step init: %s", user_input)
+            user_input = _flatten(user_input)
             try:
                 # Extract experimental features flag
                 self._experimental_features = user_input.pop(CONF_EXPERIMENTAL_FEATURES, False)
@@ -255,38 +304,18 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 _LOGGER.exception("Unexpected exception in options flow")
                 errors["base"] = "unknown"
 
-        # Create options schema with current values as defaults
-        current_host = self.config_entry.data.get(CONF_HOST, "")
-        current_encryption_key = self.config_entry.data.get(
-            CONF_ENCRYPTION_KEY, DEFAULT_ENCRYPTION_KEY
-        )
-        current_admin_username = self.config_entry.data.get(
-            CONF_ADMIN_USERNAME, DEFAULT_ADMIN_USERNAME
-        )
-        current_admin_password = self.config_entry.data.get(
-            CONF_ADMIN_PASSWORD, DEFAULT_ADMIN_PASSWORD
-        )
-        current_scan_interval = self.config_entry.data.get(
-            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
-        )
-        current_experimental = self.config_entry.options.get(CONF_EXPERIMENTAL_FEATURES, False)
-        current_optimistic = self.config_entry.options.get(
-            CONF_OPTIMISTIC_UPDATES, DEFAULT_OPTIMISTIC_UPDATES
-        )
-
-        options_schema = vol.Schema(
-            {
-                vol.Required(CONF_HOST, default=current_host): str,
-                vol.Optional(CONF_ENCRYPTION_KEY, default=current_encryption_key): str,
-                vol.Optional(CONF_ADMIN_USERNAME, default=current_admin_username): str,
-                vol.Optional(CONF_ADMIN_PASSWORD, default=current_admin_password): str,
-                vol.Optional(CONF_SCAN_INTERVAL, default=current_scan_interval): vol.All(
-                    vol.Coerce(int), vol.Range(min=10, max=300)
-                ),
-                vol.Optional(CONF_OPTIMISTIC_UPDATES, default=current_optimistic): bool,
-                vol.Optional(CONF_EXPERIMENTAL_FEATURES, default=current_experimental): bool,
-            }
-        )
+        # Show the current settings as defaults
+        current = {
+            **_form_defaults(dict(self.config_entry.data)),
+            CONF_EXPERIMENTAL_FEATURES: self.config_entry.options.get(
+                CONF_EXPERIMENTAL_FEATURES, False
+            ),
+            CONF_OPTIMISTIC_UPDATES: self.config_entry.options.get(
+                CONF_OPTIMISTIC_UPDATES, DEFAULT_OPTIMISTIC_UPDATES
+            ),
+        }
+        current.setdefault(CONF_HOST, "")
+        options_schema = _connection_schema(**current)
 
         return self.async_show_form(step_id="init", data_schema=options_schema, errors=errors)
 

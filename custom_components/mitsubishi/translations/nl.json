@@ -5,17 +5,24 @@
         "title": "Mitsubishi Air Conditioner",
         "description": "Stel de Mitsubishi MAC-577IF-2E air conditioner in. De encryption key is standaard 'unregistered' wat werkt voor de meeste toestellen. Enkel aanpassen waneer het toestel een custom key gebruikt.",
         "data": {
-          "host": "IP Address",
-          "encryption_key": "Encryption Key (standaard: unregistered)",
-          "admin_username": "Admin Username (standaard: admin)",
-          "admin_password": "Admin Password (standaard: me1debug@0567)",
-          "scan_interval": "Update Interval (seconden, 10-300)",
-          "optimistic_updates": "Optimistische updates",
-          "experimental_features": "Activeer experimental features"
+          "host": "IP Address"
         },
-        "data_description": {
-          "optimistic_updates": "Toon een gevraagde wijziging onmiddellijk in de UI en behoud deze tot het toestel ze bevestigt, in plaats van te wachten op de volgende verversing. Het toestel is 'eventually consistent', dus wanneer dit actief is kan de UI kort een waarde tonen die het toestel nog niet gerapporteerd heeft.",
-          "experimental_features": "Activeer experimental features zoals externe temperatuur sensor support. Deze features kunnen in de toekomst veranderen of verdwijnen in toekomstige versies."
+        "sections": {
+          "advanced": {
+            "name": "Geavanceerde instellingen",
+            "data": {
+              "encryption_key": "Encryption Key (standaard: unregistered)",
+              "admin_username": "Admin Username (standaard: admin)",
+              "admin_password": "Admin Password (standaard: me1debug@0567)",
+              "scan_interval": "Update Interval (seconden, 10-300)",
+              "optimistic_updates": "Optimistische updates",
+              "experimental_features": "Activeer experimental features"
+            },
+            "data_description": {
+              "optimistic_updates": "Toon een gevraagde wijziging onmiddellijk in de UI en behoud deze tot het toestel ze bevestigt, in plaats van te wachten op de volgende verversing. Het toestel is 'eventually consistent', dus wanneer dit actief is kan de UI kort een waarde tonen die het toestel nog niet gerapporteerd heeft.",
+              "experimental_features": "Activeer experimental features zoals externe temperatuur sensor support. Deze features kunnen in de toekomst veranderen of verdwijnen in toekomstige versies."
+            }
+          }
         }
       },
       "experimental": {
@@ -44,17 +51,24 @@
         "description": "De configuraite instellingen van de Mitsubishi AC updaten. Aanpassingen zullen worden toegepast na validatie en de integratie zal herstart worden.",
         "data": {
           "host": "IP Address",
-          "encryption_key": "Encryption Key (standaard: unregistered)",
-          "admin_username": "Admin Username (standaard: admin)",
-          "admin_password": "Admin Password (standaard: me1debug@0567)",
-          "scan_interval": "Update Interval (seconden, 10-300)",
-          "enable_capability_detection": "Activeer capability detection",
-          "optimistic_updates": "Optimistische updates",
-          "experimental_features": "Activeer experimentele features"
+          "enable_capability_detection": "Activeer capability detection"
         },
-        "data_description": {
-          "optimistic_updates": "Toon een gevraagde wijziging onmiddellijk in de UI en behoud deze tot het toestel ze bevestigt, in plaats van te wachten op de volgende verversing. Het toestel is 'eventually consistent', dus wanneer dit actief is kan de UI kort een waarde tonen die het toestel nog niet gerapporteerd heeft.",
-          "experimental_features": "Activeer experimental features zoals externe temperatuur sensor support. Deze features kunnen in de toekomst veranderen of verdwijnen in toekomstige versies."
+        "sections": {
+          "advanced": {
+            "name": "Geavanceerde instellingen",
+            "data": {
+              "encryption_key": "Encryption Key (standaard: unregistered)",
+              "admin_username": "Admin Username (standaard: admin)",
+              "admin_password": "Admin Password (standaard: me1debug@0567)",
+              "scan_interval": "Update Interval (seconden, 10-300)",
+              "optimistic_updates": "Optimistische updates",
+              "experimental_features": "Activeer experimentele features"
+            },
+            "data_description": {
+              "optimistic_updates": "Toon een gevraagde wijziging onmiddellijk in de UI en behoud deze tot het toestel ze bevestigt, in plaats van te wachten op de volgende verversing. Het toestel is 'eventually consistent', dus wanneer dit actief is kan de UI kort een waarde tonen die het toestel nog niet gerapporteerd heeft.",
+              "experimental_features": "Activeer experimental features zoals externe temperatuur sensor support. Deze features kunnen in de toekomst veranderen of verdwijnen in toekomstige versies."
+            }
+          }
         }
       },
       "experimental": {

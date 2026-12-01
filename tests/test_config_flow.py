@@ -24,7 +24,7 @@ from custom_components.mitsubishi.const import (
     DOMAIN,
 )
 
-from . import TEST_SYSTEM_DATA, USER_INPUT
+from . import TEST_SYSTEM_DATA, USER_INPUT, form_input
 
 
 async def test_form(hass: HomeAssistant) -> None:
@@ -49,7 +49,7 @@ async def test_form(hass: HomeAssistant) -> None:
     ):
         result2 = await hass.config_entries.flow.async_configure(
             result1["flow_id"],
-            USER_INPUT,
+            form_input(USER_INPUT),
         )
         await hass.async_block_till_done()
         mock_fetch.assert_called_once()
@@ -71,7 +71,7 @@ async def test_form(hass: HomeAssistant) -> None:
     ):
         result4 = await hass.config_entries.flow.async_configure(
             result3["flow_id"],
-            USER_INPUT,
+            form_input(USER_INPUT),
         )
     assert result4["type"] is FlowResultType.ABORT
 
@@ -93,7 +93,7 @@ async def test_form_cannot_connect(hass: HomeAssistant) -> None:
     ):
         result2 = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            USER_INPUT,
+            form_input(USER_INPUT),
         )
         mock_fetch.assert_called_once()
 
@@ -174,12 +174,14 @@ class TestConfigFlow:
 
                 result2 = await hass.config_entries.flow.async_configure(
                     result["flow_id"],
-                    {
-                        "host": "192.168.1.100",
-                        "admin_username": "admin",
-                        "admin_password": "password",
-                        "scan_interval": 30,
-                    },
+                    form_input(
+                        {
+                            "host": "192.168.1.100",
+                            "admin_username": "admin",
+                            "admin_password": "password",
+                            "scan_interval": 30,
+                        }
+                    ),
                 )
 
                 assert result2["type"] == FlowResultType.CREATE_ENTRY
@@ -249,12 +251,14 @@ class TestConfigFlow:
 
                 result2 = await hass.config_entries.flow.async_configure(
                     result["flow_id"],
-                    {
-                        "host": "192.168.1.100",
-                        "admin_username": "custom_admin",
-                        "admin_password": "custom_password",
-                        "scan_interval": 60,
-                    },
+                    form_input(
+                        {
+                            "host": "192.168.1.100",
+                            "admin_username": "custom_admin",
+                            "admin_password": "custom_password",
+                            "scan_interval": 60,
+                        }
+                    ),
                 )
 
                 assert result2["type"] == FlowResultType.CREATE_ENTRY
@@ -342,10 +346,12 @@ class TestOptionsFlow:
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "init"
         # Verify that the form contains the expected fields
-        schema_keys = [key.schema for key in result["data_schema"].schema.keys()]
-        assert CONF_HOST in schema_keys
-        assert CONF_ENCRYPTION_KEY in schema_keys
-        assert CONF_SCAN_INTERVAL in schema_keys
+        schema = result["data_schema"].schema
+        assert [key.schema for key in schema] == [CONF_HOST, "advanced"]
+        advanced = next(value for key, value in schema.items() if key.schema == "advanced")
+        advanced_keys = [key.schema for key in advanced.schema.schema]
+        assert CONF_ENCRYPTION_KEY in advanced_keys
+        assert CONF_SCAN_INTERVAL in advanced_keys
 
     async def test_options_flow_successful_update(self, hass: HomeAssistant, mock_config_entry):
         """Test successful options flow update without experimental features."""
