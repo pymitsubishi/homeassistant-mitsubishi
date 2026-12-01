@@ -174,7 +174,7 @@ async def test_single_zone_unit(hass, ecodan_coordinator, mock_config_entry):
     ecodan_coordinator.controller.has_zone2 = False
     numbers = await _setup(hass, number, ecodan_coordinator, mock_config_entry)
     assert len(numbers) == 1
-    keys = {d.key for d in SENSORS} - {
+    keys = {d.description.key for d in SENSORS} - {
         e.entity_description.key for e in ecodan_sensors(ecodan_coordinator, mock_config_entry)
     }
     assert {"zone2_room_temperature", "zone2_demand"} <= keys
@@ -222,7 +222,7 @@ def test_device_is_named_ecodan(ecodan_coordinator, mock_config_entry):
 
 
 def _sensor(coordinator, entry, key):
-    description = next(d for d in SENSORS if d.key == key)
+    description = next(d for d in SENSORS if d.description.key == key)
     return MitsubishiEcodanSensor(coordinator, entry, description)
 
 
@@ -261,16 +261,18 @@ def test_unavailable_without_status(ecodan_coordinator, mock_config_entry):
 @pytest.mark.parametrize(("defrost", "expected"), [(0, False), (2, True), (None, None)])
 def test_defrost(ecodan_coordinator, mock_config_entry, defrost, expected):
     ecodan_coordinator.controller.atw_status = _status(defrost=defrost)
-    description = next(d for d in BINARY_SENSORS if d.key == "defrost")
+    sensor = next(d for d in BINARY_SENSORS if d.description.key == "defrost")
     assert (
-        MitsubishiEcodanBinarySensor(ecodan_coordinator, mock_config_entry, description).is_on
+        MitsubishiEcodanBinarySensor(ecodan_coordinator, mock_config_entry, sensor).is_on
         is expected
     )
 
 
 def test_binary_sensor_values(ecodan_coordinator, mock_config_entry):
     states = {
-        d.key: MitsubishiEcodanBinarySensor(ecodan_coordinator, mock_config_entry, d).is_on
+        d.description.key: MitsubishiEcodanBinarySensor(
+            ecodan_coordinator, mock_config_entry, d
+        ).is_on
         for d in BINARY_SENSORS
     }
     assert states["compressor"] is True
@@ -448,8 +450,8 @@ def test_captured_ftc6_packets(ecodan_coordinator, mock_config_entry):
 
 def _entity_keys() -> dict[str, set[str]]:
     keys: dict[str, set[str]] = {
-        "sensor": {d.translation_key for d in SENSORS},
-        "binary_sensor": {d.translation_key for d in BINARY_SENSORS},
+        "sensor": {d.description.translation_key for d in SENSORS},
+        "binary_sensor": {d.description.translation_key for d in BINARY_SENSORS},
         "number": {"zone1_flow_setpoint", "zone2_flow_setpoint"},
         "select": {"zone1_mode", "zone2_mode"},
         "switch": {"system_power", "hot_water_boost"},

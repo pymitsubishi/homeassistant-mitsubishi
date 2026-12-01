@@ -17,8 +17,7 @@ option is enabled.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -122,17 +121,27 @@ class MitsubishiEcodanEntity(MitsubishiEntity):
 # --- Sensors ---------------------------------------------------------------------
 
 
-@dataclass(frozen=True, kw_only=True)
-class EcodanSensorEntityDescription(SensorEntityDescription):
-    """Describes an Ecodan sensor."""
+class EcodanSensor(NamedTuple):
+    """An Ecodan sensor: its entity description and how to read its value."""
 
+    description: SensorEntityDescription
     value_fn: Callable[[EcodanStatus], Any]
     zone2: bool = False
     cooling: bool = False
 
 
-def _temperature(key: str, attr: str, **kwargs: Any) -> EcodanSensorEntityDescription:
-    return EcodanSensorEntityDescription(
+def _sensor(
+    *,
+    value_fn: Callable[[EcodanStatus], Any],
+    zone2: bool = False,
+    cooling: bool = False,
+    **kwargs: Any,
+) -> EcodanSensor:
+    return EcodanSensor(SensorEntityDescription(**kwargs), value_fn, zone2, cooling)
+
+
+def _temperature(key: str, attr: str, **kwargs: Any) -> EcodanSensor:
+    return _sensor(
         key=key,
         translation_key=key,
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -143,8 +152,8 @@ def _temperature(key: str, attr: str, **kwargs: Any) -> EcodanSensorEntityDescri
     )
 
 
-def _energy(key: str, attr: str, **kwargs: Any) -> EcodanSensorEntityDescription:
-    return EcodanSensorEntityDescription(
+def _energy(key: str, attr: str, **kwargs: Any) -> EcodanSensor:
+    return _sensor(
         key=key,
         translation_key=key,
         device_class=SensorDeviceClass.ENERGY,
@@ -157,13 +166,14 @@ def _energy(key: str, attr: str, **kwargs: Any) -> EcodanSensorEntityDescription
     )
 
 
-SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
+SENSORS: tuple[EcodanSensor, ...] = (
     _temperature("flow_temperature", "flow_temperature"),
     _temperature("return_temperature", "return_temperature"),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="flow_return_difference",
         translation_key="flow_return_difference",
-        device_class=SensorDeviceClass.TEMPERATURE_DELTA,
+        # TEMPERATURE_DELTA only exists in newer Home Assistant versions.
+        device_class=getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None),
         native_unit_of_measurement=UnitOfTemperature.KELVIN,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda s: s.delta_t,
@@ -190,14 +200,14 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="operation_mode",
         translation_key="operation_mode",
         device_class=SensorDeviceClass.ENUM,
         options=[mode.name.lower() for mode in EcodanOperationMode],
         value_fn=lambda s: _enum_name(s.operation_mode),
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="compressor_frequency",
         translation_key="compressor_frequency",
         device_class=SensorDeviceClass.FREQUENCY,
@@ -205,7 +215,7 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda s: s.compressor_frequency,
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="flow_rate",
         translation_key="flow_rate",
         device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
@@ -213,7 +223,7 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda s: s.primary_flow_rate_lmin,
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="input_power",
         translation_key="input_power",
         device_class=SensorDeviceClass.POWER,
@@ -221,7 +231,7 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda s: s.input_power_kw,
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="output_power",
         translation_key="output_power",
         device_class=SensorDeviceClass.POWER,
@@ -235,21 +245,21 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
     _energy("delivered_energy_heating", "delivered_heating_kwh"),
     _energy("delivered_energy_hot_water", "delivered_dhw_kwh"),
     _energy("delivered_energy_cooling", "delivered_cooling_kwh", cooling=True),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="cop_heating",
         translation_key="cop_heating",
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=2,
         value_fn=lambda s: _cop(s.delivered_heating_kwh, s.consumed_heating_kwh),
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="cop_hot_water",
         translation_key="cop_hot_water",
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=2,
         value_fn=lambda s: _cop(s.delivered_dhw_kwh, s.consumed_dhw_kwh),
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="zone1_demand",
         translation_key="zone1_demand",
         native_unit_of_measurement=PERCENTAGE,
@@ -258,7 +268,7 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         value_fn=lambda s: s.zone1_demand,
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="zone2_demand",
         translation_key="zone2_demand",
         native_unit_of_measurement=PERCENTAGE,
@@ -268,7 +278,7 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
         zone2=True,
         value_fn=lambda s: s.zone2_demand,
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="run_hours",
         translation_key="run_hours",
         device_class=SensorDeviceClass.DURATION,
@@ -277,13 +287,13 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: s.run_hours,
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="controller_version",
         translation_key="controller_version",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: getattr(s.ftc_version, "name", s.ftc_version),
     ),
-    EcodanSensorEntityDescription(
+    _sensor(
         key="controller_software",
         translation_key="controller_software",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -293,32 +303,31 @@ SENSORS: tuple[EcodanSensorEntityDescription, ...] = (
 )
 
 
-def _included(description: Any, coordinator: MitsubishiDataUpdateCoordinator) -> bool:
-    if getattr(description, "zone2", False) and not _has_zone2(coordinator):
+def _included(sensor: EcodanSensor, coordinator: MitsubishiDataUpdateCoordinator) -> bool:
+    if sensor.zone2 and not _has_zone2(coordinator):
         return False
-    return not (getattr(description, "cooling", False) and not _has_cooling(coordinator))
+    return not (sensor.cooling and not _has_cooling(coordinator))
 
 
 class MitsubishiEcodanSensor(MitsubishiEcodanEntity, SensorEntity):
     """Ecodan sensor."""
 
-    entity_description: EcodanSensorEntityDescription
-
     def __init__(
         self,
         coordinator: MitsubishiDataUpdateCoordinator,
         config_entry: ConfigEntry,
-        description: EcodanSensorEntityDescription,
+        sensor: EcodanSensor,
     ) -> None:
         """Initialize the sensor."""
-        self.entity_description = description
-        super().__init__(coordinator, config_entry, f"ecodan_{description.key}")
+        self.entity_description = sensor.description
+        self._value_fn = sensor.value_fn
+        super().__init__(coordinator, config_entry, f"ecodan_{sensor.description.key}")
 
     @property
     def native_value(self) -> Any:
         """Return the sensor value."""
         status = self.status
-        return None if status is None else self.entity_description.value_fn(status)
+        return None if status is None else self._value_fn(status)
 
 
 def ecodan_sensors(
@@ -326,24 +335,30 @@ def ecodan_sensors(
 ) -> list[MitsubishiEcodanSensor]:
     """Create the sensors for a heat pump."""
     return [
-        MitsubishiEcodanSensor(coordinator, config_entry, description)
-        for description in SENSORS
-        if _included(description, coordinator)
+        MitsubishiEcodanSensor(coordinator, config_entry, sensor)
+        for sensor in SENSORS
+        if _included(sensor, coordinator)
     ]
 
 
 # --- Binary sensors ----------------------------------------------------------------
 
 
-@dataclass(frozen=True, kw_only=True)
-class EcodanBinarySensorEntityDescription(BinarySensorEntityDescription):
-    """Describes an Ecodan binary sensor."""
+class EcodanBinarySensor(NamedTuple):
+    """An Ecodan binary sensor: its entity description and how to read its state."""
 
+    description: BinarySensorEntityDescription
     value_fn: Callable[[EcodanStatus], bool | None]
 
 
-def _running(key: str, attr: str, **kwargs: Any) -> EcodanBinarySensorEntityDescription:
-    return EcodanBinarySensorEntityDescription(
+def _binary(
+    *, value_fn: Callable[[EcodanStatus], bool | None], **kwargs: Any
+) -> EcodanBinarySensor:
+    return EcodanBinarySensor(BinarySensorEntityDescription(**kwargs), value_fn)
+
+
+def _running(key: str, attr: str, **kwargs: Any) -> EcodanBinarySensor:
+    return _binary(
         key=key,
         translation_key=key,
         device_class=BinarySensorDeviceClass.RUNNING,
@@ -352,24 +367,24 @@ def _running(key: str, attr: str, **kwargs: Any) -> EcodanBinarySensorEntityDesc
     )
 
 
-BINARY_SENSORS: tuple[EcodanBinarySensorEntityDescription, ...] = (
+BINARY_SENSORS: tuple[EcodanBinarySensor, ...] = (
     _running("compressor", "compressor_running"),
     _running("water_pump", "primary_pump"),
     _running("booster_heater", "booster_heater"),
     _running("immersion_heater", "immersion_heater"),
     _running("hot_water_active", "dhw_active"),
-    EcodanBinarySensorEntityDescription(
+    _binary(
         key="defrost",
         translation_key="defrost",
         value_fn=lambda s: None if s.defrost is None else s.defrost != 0,
     ),
-    EcodanBinarySensorEntityDescription(
+    _binary(
         key="holiday_mode",
         translation_key="holiday_mode",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: s.holiday_mode,
     ),
-    EcodanBinarySensorEntityDescription(
+    _binary(
         key="hot_water_prohibited",
         translation_key="hot_water_prohibited",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -382,23 +397,22 @@ BINARY_SENSORS: tuple[EcodanBinarySensorEntityDescription, ...] = (
 class MitsubishiEcodanBinarySensor(MitsubishiEcodanEntity, BinarySensorEntity):
     """Ecodan binary sensor."""
 
-    entity_description: EcodanBinarySensorEntityDescription
-
     def __init__(
         self,
         coordinator: MitsubishiDataUpdateCoordinator,
         config_entry: ConfigEntry,
-        description: EcodanBinarySensorEntityDescription,
+        sensor: EcodanBinarySensor,
     ) -> None:
         """Initialize the binary sensor."""
-        self.entity_description = description
-        super().__init__(coordinator, config_entry, f"ecodan_{description.key}")
+        self.entity_description = sensor.description
+        self._value_fn = sensor.value_fn
+        super().__init__(coordinator, config_entry, f"ecodan_{sensor.description.key}")
 
     @property
     def is_on(self) -> bool | None:
         """Return the sensor state."""
         status = self.status
-        return None if status is None else self.entity_description.value_fn(status)
+        return None if status is None else self._value_fn(status)
 
 
 def ecodan_binary_sensors(
