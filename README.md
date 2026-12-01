@@ -75,7 +75,7 @@ adapter model is printed on its label (MAC-xxxIF-E).
 | MAC-567IF-E | Working | MSZ-FH ([#52](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/52)) |
 | MAC-587IF-E | Working | MFZ-KT35VG ([#43](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/43)), MSZ-EF, MFZ-KA ([#49](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/49)) |
 | MAC-588IF-E | Working | PEAD-M125JAAD ducted ([#54](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/54)) |
-| MAC-568IF-E, MAC-578IF-E | Working, may show a duplicate device | AP25VG, AP42VG, PEAD-M71JAA ([#40](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/40)) |
+| MAC-568IF-E, MAC-578IF-E | Working; a duplicate device entry is fixed on `main` ([#73](https://github.com/pymitsubishi/homeassistant-mitsubishi/pull/73)) | AP25VG, AP42VG, PEAD-M71JAA ([#40](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/40)) |
 | MAC-597IF-E | Not working | MSZ-AY20VGKP2 ([#43](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/43)) |
 
 Some indoor units do not report every sensor: floor units such as the MFZ-KA report room temperature in whole
