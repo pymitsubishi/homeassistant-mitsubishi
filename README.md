@@ -6,7 +6,14 @@
 [![Test Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/pymitsubishi/homeassistant-mitsubishi)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A Home Assistant custom component for controlling and monitoring Mitsubishi MAC-577IF-2E air conditioners.
+Control and monitor Mitsubishi Electric air conditioners (air-to-air heat pumps) directly over your local network.
+The integration talks to the unit's Wi-Fi adapter on your LAN, so there is no MELCloud account, no cloud round trip
+and no API rate limit involved.
+
+- **Local and fast**: commands go straight to the adapter, and keep working when your internet connection is down.
+- **Cloud optional**: a switch lets you disconnect the adapter from MELCloud entirely, or keep both running side by side.
+- **Energy dashboard ready**: power and energy sensors plug straight into the Home Assistant energy dashboard.
+- **Uses the adapter you already have**: works with several MELCloud Wi-Fi adapters, see [Compatibility](#compatibility).
 
 ## CI/CD
 
@@ -34,11 +41,71 @@ pytest tests --cov=custom_components/mitsubishi --cov-report=term-missing -v
 
 ## Features
 
-- **Easy Setup**: Configure through Home Assistant UI with automatic device discovery
-- **Climate Control**: Full climate entity support with temperature, mode, and fan control
-- **Sensors**: Temperature sensors for room and outdoor readings
-- **Capability Detection**: Automatic detection of device capabilities using ProfileCode analysis
-- **Real-time Updates**: Efficient polling with 30-second update intervals
+- **Setup through the UI**: add a unit by entering its IP address in Home Assistant
+- **Climate control**: power, target temperature, mode, fan speed, and vertical and horizontal vanes
+- **Sensors**: room and outdoor temperature, runtime, error status
+- **Energy monitoring**: live power draw (W) and accumulated energy (kWh), see [Energy monitoring](#energy-monitoring)
+- **MELCloud connection switch**: turn the adapter's cloud connection off for a fully local setup
+- **Remote temperature** (experimental): use another Home Assistant temperature sensor as the unit's room temperature
+- **Capability detection**: detects device capabilities using ProfileCode analysis
+- **Polling**: 30-second update interval by default, adjustable in the options
+
+## How it compares
+
+| | This integration | MELCloud (built into Home Assistant) | ESPHome on the CN105 port |
+|---|---|---|---|
+| Connection | Local, to the existing Wi-Fi adapter | Cloud, through Mitsubishi's servers | Local, through an ESP32 that replaces the adapter |
+| Account needed | No | MELCloud account | No |
+| Works without internet | Yes | No | Yes |
+| Hardware changes | None | None | Open the indoor unit and fit an ESP32 |
+| Rate limits, outages | None | Subject to MELCloud | None |
+| MELCloud app | Keeps working, or switch it off | Required | No longer works |
+
+If you already have a MELCloud Wi-Fi adapter, this integration gives you local control without touching the
+hardware. ESPHome is the alternative when there is no supported adapter, or you want to replace it.
+
+## Compatibility
+
+The integration works with Mitsubishi Electric units fitted with one of the MELCloud Wi-Fi adapters below. The
+adapter model is printed on its label (MAC-xxxIF-E).
+
+| Wi-Fi adapter | Status | Reported with |
+|---|---|---|
+| MAC-577IF-2E | Working (reference device) | MSZ-AY series ([#32](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/32)) |
+| MAC-567IF-E | Working | MSZ-FH ([#52](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/52)) |
+| MAC-587IF-E | Working | MFZ-KT35VG ([#43](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/43)), MSZ-EF, MFZ-KA ([#49](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/49)) |
+| MAC-588IF-E | Working | PEAD-M125JAAD ducted ([#54](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/54)) |
+| MAC-568IF-E, MAC-578IF-E | Working, may show a duplicate device | AP25VG, AP42VG, PEAD-M71JAA ([#40](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/40)) |
+| MAC-597IF-E | Not working | MSZ-AY20VGKP2 ([#43](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/43)) |
+
+Some indoor units do not report every sensor: floor units such as the MFZ-KA report room temperature in whole
+degrees only, and units without an outdoor sensor report no outdoor temperature.
+
+Mitsubishi Ecodan air-to-water heat pumps use the same adapter protocol. The underlying
+[pymitsubishi](https://github.com/pymitsubishi/pymitsubishi) library supports them; this integration does not expose
+them yet.
+
+Your unit is not listed? Please open an issue with the indoor unit, outdoor unit and adapter model, whether it works,
+and the integration version.
+
+## Energy monitoring
+
+Each unit provides two sensors that the [energy dashboard](https://www.home-assistant.io/docs/energy/) accepts as
+they are:
+
+- **Power** (W): current power draw
+- **Energy** (kWh): the unit's own cumulative energy counter, in 0.1 kWh steps
+
+To track a unit, go to **Settings → Dashboards → Energy → Individual devices** and add its Energy sensor.
+
+The values come from the unit itself, so they depend on how the unit measures them:
+
+- **Multi-split systems**: the outdoor unit's consumption is reported by the first indoor unit on each outdoor unit.
+  The other indoor units only report their own, mostly fan, consumption
+  ([#15](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/15)). Add up all indoor units of a system
+  to get its total.
+- **Some ducted units** report 0 W at all times
+  ([#54](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/54)). Use an external energy meter for these.
 
 ## Installation
 
@@ -111,9 +178,7 @@ The integration will automatically discover your device and create the appropria
 
 - Home Assistant 2025.1 or later (requires Python 3.12+)
 - [pymitsubishi](https://pypi.org/project/pymitsubishi/) library (automatically installed)
-- Mitsubishi air conditioner with MAC-577IF-2E WiFi adapter.
-  MAC-587 has been reported working as well.
-  ~~MAC-597~~ does not seem to work.
+- Mitsubishi Electric unit with a supported Wi-Fi adapter, see [Compatibility](#compatibility)
 
 ## Troubleshooting
 
