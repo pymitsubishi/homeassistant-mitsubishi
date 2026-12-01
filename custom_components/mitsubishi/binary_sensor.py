@@ -15,6 +15,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import MitsubishiDataUpdateCoordinator
+from .ecodan import ecodan_binary_sensors, is_ecodan
 from .entity import MitsubishiEntity
 
 
@@ -25,6 +26,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up Mitsubishi binary sensors."""
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    if is_ecodan(coordinator):
+        async_add_entities(ecodan_binary_sensors(coordinator, config_entry))
+        return
 
     sensors = []
 

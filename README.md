@@ -107,6 +107,23 @@ The integration will automatically discover your device and create the appropria
 - **Unit Type**: Air conditioner type and manufacturing details
 - **WiFi Information**: Signal strength and communication status
 
+### Ecodan heat pumps
+
+Mitsubishi Ecodan air-to-water heat pumps connected through the same Wi-Fi adapter are detected automatically and
+set up as a heat pump instead of an air conditioner:
+
+- **Sensors**: flow and return temperature and their difference, outdoor, zone room and hot water tank temperatures,
+  operating mode, compressor frequency, flow rate, input and output power
+- **Energy**: consumed and delivered energy for heating, hot water and (if supported) cooling, usable in the energy
+  dashboard, plus today's COP for heating and hot water. The unit reports daily totals that reset at midnight.
+- **Binary sensors**: compressor, water pump, booster heater, immersion heater, hot water production, defrost
+- **Zone flow setpoint**: one number entity per zone
+- **Hot water tank**: water heater entity showing tank temperature, setpoint and eco/boost state
+
+The heat pump power, hot water boost, hot water setpoint and zone control mode are controlled with commands that are
+not yet verified on real hardware. Their entities only appear when **experimental features** are enabled in the
+integration options.
+
 ## Requirements
 
 - Home Assistant 2025.1 or later (requires Python 3.12+)

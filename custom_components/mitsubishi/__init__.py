@@ -34,6 +34,7 @@ PLATFORMS = [
     Platform.SELECT,
     Platform.NUMBER,
     Platform.SWITCH,
+    Platform.WATER_HEATER,
 ]
 
 
@@ -107,6 +108,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             sw_versions.append(f"Test: {ver}")
         sw_version_str = " | ".join(sw_versions)
 
+        device_label = "Mitsubishi Ecodan" if controller.is_atw is True else "Mitsubishi AC"
+
         # Register device in device registry with comprehensive info
         device_registry = dr.async_get(hass)
         device_registry.async_get_or_create(
@@ -114,7 +117,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             identifiers={(DOMAIN, device_mac or host)},
             manufacturer="Mitsubishi Electric",
             model=device_model,
-            name=f"Mitsubishi AC {device_mac[-8:]}" if device_mac else f"Mitsubishi AC ({host})",
+            name=f"{device_label} {device_mac[-8:]}" if device_mac else f"{device_label} ({host})",
             sw_version=sw_version_str,
             serial_number=device_serial,
             suggested_area="Living Room",

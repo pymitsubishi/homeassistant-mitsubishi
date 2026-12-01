@@ -17,6 +17,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import MitsubishiDataUpdateCoordinator
+from .ecodan import ecodan_sensors, is_ecodan
 from .entity import MitsubishiEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -29,6 +30,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up Mitsubishi sensors."""
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    if is_ecodan(coordinator):
+        async_add_entities(ecodan_sensors(coordinator, config_entry))
+        return
     _LOGGER.debug(
         "[%s] Setting up Mitsubishi sensors with coordinator data available: %s",
         config_entry.title,
