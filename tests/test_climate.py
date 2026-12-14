@@ -73,6 +73,46 @@ async def test_target_temperature(hass, mock_coordinator, mock_config_entry):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "power,mitsubishi_mode,fine_temperature,expected_min_temp",
+    [
+        # Heating on a unit that reports the fine setpoint field: down to 10°C
+        (pymitsubishi.PowerOnOff.ON, pymitsubishi.DriveMode.HEATER, 21.0, 10.0),
+        # The legacy setpoint field cannot carry a value below 16°C
+        (pymitsubishi.PowerOnOff.ON, pymitsubishi.DriveMode.HEATER, None, 16.0),
+        # Other modes stop at 16°C
+        (pymitsubishi.PowerOnOff.ON, pymitsubishi.DriveMode.COOLER, 21.0, 16.0),
+        (pymitsubishi.PowerOnOff.ON, pymitsubishi.DriveMode.AUTO, 21.0, 16.0),
+        (pymitsubishi.PowerOnOff.OFF, pymitsubishi.DriveMode.HEATER, 21.0, 16.0),
+    ],
+)
+async def test_min_temp(
+    hass,
+    mock_coordinator,
+    mock_config_entry,
+    power,
+    mitsubishi_mode,
+    fine_temperature,
+    expected_min_temp,
+):
+    """Test the lowest setpoint per mode and setpoint format."""
+    climate = MitsubishiClimate(mock_coordinator, mock_config_entry)
+    mock_coordinator.data.general = pymitsubishi.GeneralStates(
+        power_on_off=power, drive_mode=mitsubishi_mode, fine_temperature=fine_temperature
+    )
+    assert climate.min_temp == expected_min_temp
+    assert climate.max_temp == 31.0
+
+
+@pytest.mark.asyncio
+async def test_min_temp_no_data(hass, mock_coordinator, mock_config_entry):
+    """Test the lowest setpoint without device data."""
+    climate = MitsubishiClimate(mock_coordinator, mock_config_entry)
+    mock_coordinator.data = None
+    assert climate.min_temp == 16.0
+
+
+@pytest.mark.asyncio
 async def test_hvac_mode_off(hass, mock_coordinator, mock_config_entry):
     """Test HVAC mode when power is off."""
     climate = MitsubishiClimate(mock_coordinator, mock_config_entry)
