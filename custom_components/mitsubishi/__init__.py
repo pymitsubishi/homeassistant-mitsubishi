@@ -10,6 +10,7 @@ from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from pymitsubishi import MitsubishiAPI, MitsubishiController
 
 from .const import (
@@ -167,6 +168,38 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     return unload_ok
 
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, config_entry: ConfigEntry, device_entry: dr.DeviceEntry
+) -> bool:
+    """Allow removal of an orphaned IP-based device only."""
+    host = config_entry.data[CONF_HOST]
+
+    if device_entry.config_entries != {config_entry.entry_id}:
+        return False
+
+    if device_entry.identifiers != {(DOMAIN, host)}:
+        return False
+
+    registry = er.async_get(hass)
+
+    if er.async_entries_for_device(
+        registry, device_entry.id, include_disabled_entities=True
+    ):
+        return False
+
+    return any(
+        other.id != device_entry.id
+        and any(
+            domain == DOMAIN and identifier != host
+            for domain, identifier in other.identifiers
+        )
+        and er.async_entries_for_device(
+            registry, other.id, include_disabled_entities=True
+        )
+        for other in dr.async_entries_for_config_entry(
+            dr.async_get(hass), config_entry.entry_id
+        )
+    )
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     """Migrate old entry."""
