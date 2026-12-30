@@ -34,6 +34,12 @@ from .entity import _NO_OPTIMISTIC, MitsubishiEntity
 
 _LOGGER = logging.getLogger(__name__)
 
+# Setpoint limits. Only the half-degree ("fine") setpoint field can carry a value
+# below 16°C, and the units accept one in heating only: the legacy field stops at 16°C.
+MIN_TEMP = 16.0
+MIN_TEMP_HEAT = 10.0
+MAX_TEMP = 31.0
+
 # Mapping from HA HVAC modes to Mitsubishi modes
 MODE_HA_TO_MITSUBISHI = {
     # HA has Off as well, that we need to handle differently
@@ -106,8 +112,7 @@ class MitsubishiClimate(MitsubishiEntity, ClimateEntity):
     _attr_icon = "mdi:air-conditioner"
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = 0.5
-    _attr_min_temp = 16.0
-    _attr_max_temp = 31.0
+    _attr_max_temp = MAX_TEMP
     _attr_hvac_modes = [
         HVACMode.OFF,
         *MODE_HA_TO_MITSUBISHI.keys(),
@@ -134,6 +139,17 @@ class MitsubishiClimate(MitsubishiEntity, ClimateEntity):
         """Initialize the climate entity."""
         super().__init__(coordinator, config_entry, "climate")
         self._config_entry = config_entry
+
+    @property
+    def min_temp(self) -> float:
+        """Return the lowest setpoint: 10°C when heating on a unit that uses the fine setpoint field."""
+        try:
+            fine = self.coordinator.data.general.temp_mode
+        except AttributeError:
+            fine = False
+        if fine and self.hvac_mode == HVACMode.HEAT:
+            return MIN_TEMP_HEAT
+        return MIN_TEMP
 
     @property
     def current_temperature(self) -> float | None:

@@ -90,7 +90,7 @@ The integration will automatically discover your device and create the appropria
 
 ### Climate
 - **Power**: Turn the air conditioner on/off
-- **Temperature**: Set target temperature (16-32°C)
+- **Temperature**: Set target temperature (16-31°C; down to 10°C in heating on units that report half-degree setpoints)
 - **Mode**: Heat, Cool, Auto, Dry, Fan
 - **Fan Speed**: Auto, 1-3, Full
 - **Vane Direction**: Vertical and horizontal vane control
