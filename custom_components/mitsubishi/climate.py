@@ -180,6 +180,13 @@ class MitsubishiClimate(MitsubishiEntity, ClimateEntity):
             return None
 
     async def async_turn_on(self) -> None:
+        # While off, the unit still reports the mode it will start in.
+        try:
+            hvac_mode = MODE_MITSUBISHI_TO_HA[self.coordinator.data.general.drive_mode]
+        except (AttributeError, KeyError):
+            hvac_mode = None
+        if hvac_mode is not None:
+            self._set_optimistic(hvac_mode=hvac_mode)
         await self._execute_command_with_refresh(
             "turn on device", self.coordinator.controller.set_power, True
         )
