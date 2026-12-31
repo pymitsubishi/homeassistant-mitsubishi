@@ -14,6 +14,7 @@ from homeassistant.components.climate import (
     HVACMode,
 )
 from homeassistant.const import ATTR_TEMPERATURE
+from pymitsubishi import DriveMode, PowerOnOff
 
 from custom_components.mitsubishi.climate import (
     MitsubishiClimate,
@@ -616,3 +617,45 @@ async def test_optimistic_disabled_is_noop(
 
     assert climate._optimistic == {}
     assert climate.target_temperature == 21.5
+
+
+@pytest.mark.asyncio
+async def test_optimistic_turn_on(
+    hass, mock_coordinator, mock_config_entry_optimistic, create_entity_with_setup
+):
+    """Turning on shows the unit's last mode before the command has finished."""
+    climate = create_entity_with_setup(
+        MitsubishiClimate, mock_coordinator, mock_config_entry_optimistic, hass=hass
+    )
+    mock_coordinator.data.general.power_on_off = PowerOnOff.OFF
+    mock_coordinator.data.general.drive_mode = DriveMode.HEATER
+    assert climate.hvac_mode == HVACMode.OFF
+
+    with patch.object(climate, "_execute_command_with_refresh", new=AsyncMock()) as mock_execute:
+        mock_execute.side_effect = lambda *_: shown.append(climate.hvac_mode)
+        shown = []
+        await climate.async_turn_on()
+
+    assert shown == [HVACMode.HEAT]
+    mock_execute.assert_awaited_once_with(
+        "turn on device", mock_coordinator.controller.set_power, True
+    )
+
+
+@pytest.mark.asyncio
+async def test_optimistic_turn_on_without_known_mode(
+    hass, mock_coordinator, mock_config_entry_optimistic, create_entity_with_setup
+):
+    """The unit is still turned on if its last mode is not known."""
+    climate = create_entity_with_setup(
+        MitsubishiClimate, mock_coordinator, mock_config_entry_optimistic, hass=hass
+    )
+
+    with patch.object(climate, "_execute_command_with_refresh", new=AsyncMock()) as mock_execute:
+        mock_coordinator.data.general.drive_mode = None
+        await climate.async_turn_on()
+        mock_coordinator.data = None
+        await climate.async_turn_on()
+
+    assert mock_execute.await_count == 2
+    assert "hvac_mode" not in climate._optimistic
